@@ -96,7 +96,7 @@ SQUIRCLE = ("M396.64 100h230.72c103.83 0 155.75 0 195.41 20.21a185.4 185.4 0 0 1
 # Nyetok: an N split by a 70° cut (design/logo.svg in the website's repository).
 NYETOK_N = ("M288 728V288h104l129.98 151.64-40.88 112.31L392 448v280ZM736 296v440H632L502.02 584.36l40.88-112.31L632 "
             "576V296Z")
-# Havus: an H split by the same cut (design/AppIcon.svg in XNyetok/Havus).
+# Havus: an H split by the same cut (design/AppIcon.svg in Nyetokid/Havus).
 HAVUS_H = "M288 288H392V464H514.57L482.54 552H392V728H288ZM736 736H632V560H509.43L541.46 472H632V296H736Z"
 
 
