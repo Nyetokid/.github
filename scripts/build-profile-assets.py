@@ -247,13 +247,11 @@ def banner(t):
                spacing=1.8)
         + text(57, 156, "Stocking up on small apps", size=44, fill=ink, weight=500, spacing=-1.76)
         + text(59, 204, "that are actually useful.", size=49, fill=ink, cls="serif", spacing=-0.4)
-        + text(60, 238, "Mac apps and browser games. Free and open source.", size=16, fill=t["text2"])
+        + text(60, 238, "Mac apps and browser games. Free to use.", size=16, fill=t["text2"])
     )
 
     # The recipe strip: what every app has, each set in a different face, like the strip on nyetok.id.
     recipe = [
-        ("Open source", dict(size=15, weight=600)),
-        ("MIT license", dict(size=14, cls="mono")),
         ("free", dict(size=19, cls="serif")),
         ("NO ACCOUNT", dict(size=12, weight=700, spacing=1.6)),
         ("Small & light", dict(size=15, weight=500)),
@@ -313,9 +311,8 @@ def banner(t):
         "@keyframes tw{0%,100%{opacity:.3;transform:scale(.55)}50%{opacity:1;transform:scale(1)}}"
         ".tw{animation:tw 2.8s ease-in-out infinite both}"
     )
-    alt = ("Nyetok: stocking up on small apps that are actually useful. Mac apps and browser games, free and open "
-           "source, made in Indonesia. The same recipe in every project: open source under the MIT license, free, no "
-           "account, small and light. nyetok.id")
+    alt = ("Nyetok: stocking up on small apps that are actually useful. Mac apps and browser games, free to use and "
+           "made in Indonesia. The same recipe in every project: free, no account, small and light. nyetok.id")
     return svg(W, H, alt, body, defs, css)
 
 
