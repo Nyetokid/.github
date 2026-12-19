@@ -34,7 +34,6 @@ THEMES = {
     },
 }
 MAGENTA = "#d6006f"  # the logo, the sparkles and the primary button, in both themes
-HAVUS_INK = "#0b0b0c"
 
 SANS = '"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif'
 MONO = 'ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace'
@@ -87,25 +86,28 @@ def text(x, y, content, *, size, fill, weight=None, cls=None, spacing=None, anch
     return f'<text {" ".join(attrs)}>{content}</text>'
 
 
-# The rounded square that the Nyetok logo and the Havus icon share, on their 1024-unit grid (it spans 100 to 924).
-SQUIRCLE = ("M396.64 100h230.72c103.83 0 155.75 0 195.41 20.21a185.4 185.4 0 0 1 81.02 81.02C924 240.89 924 292.81 924 "
-            "396.64v230.72c0 103.83 0 155.75-20.21 195.41a185.4 185.4 0 0 1-81.02 81.02C783.11 924 731.19 924 627.36 "
-            "924H396.64c-103.83 0-155.75 0-195.41-20.21a185.4 185.4 0 0 1-81.02-81.02C100 783.11 100 731.19 100 "
-            "627.36V396.64c0-103.83 0-155.75 20.21-195.41a185.4 185.4 0 0 1 81.02-81.02C240.89 100 292.81 100 "
-            "396.64 100Z")
-# Nyetok: an N split by a 70° cut (design/logo.svg in the website's repository).
-NYETOK_N = ("M288 728V288h104l129.98 151.64-40.88 112.31L392 448v280ZM736 296v440H632L502.02 584.36l40.88-112.31L632 "
-            "576V296Z")
-# Havus: an H split by the same cut (design/AppIcon.svg in Nyetokid/Havus).
-HAVUS_H = "M288 288H392V464H514.57L482.54 552H392V728H288ZM736 736H632V560H509.43L541.46 472H632V296H736Z"
+# Nyetok: an N read as code, two stems and a magenta backslash between them, |\| (design/logo.svg in the website's
+# repository), on the 1024 grid. Like the site's Logo component, the mark has no plate and is cropped to the 640-unit
+# square at 192, 192.
+NYETOK_STEMS = '<rect x="224" y="256" width="120" height="512"/><rect x="680" y="256" width="120" height="512"/>'
+NYETOK_SLASH = "M376 192h120l152 640H528Z"
 
 
-def logo(t, x, y, size, tile, glyph, *, edge=False):
-    """A logo or app icon on its rounded square, top-left corner at x, y. `edge` outlines a dark tile in dark mode."""
-    k = size / 824
-    stroke = (f' stroke="#fff" stroke-opacity="{t["edge"]}" stroke-width="{1 / k:.1f}"' if edge and t["edge"] else "")
-    return (f'<g transform="translate({x:g} {y:g}) scale({k:.5f}) translate(-100 -100)">'
-            f'<path d="{SQUIRCLE}" fill="{tile}"{stroke}/><path d="{glyph}" fill="#fff"/></g>')
+def nyetok_mark(t, x, y, size):
+    """The Nyetok mark, top-left corner of its crop at x, y: the stems in the page's ink (light on dark, as the site's
+    favicon turns them), the backslash in magenta."""
+    k = size / 640
+    return (f'<g transform="translate({x:g} {y:g}) scale({k:.5f}) translate(-192 -192)">'
+            f'<g fill="{t["ink"]}">{NYETOK_STEMS}</g><path d="{NYETOK_SLASH}" fill="{MAGENTA}"/></g>')
+
+
+def nyetok_sticker(x, y, size):
+    """The sticker on a Nyetok box, as in the hero drawing on nyetok.id (DeskArt.astro): a 20-unit rounded square
+    outlined in magenta with |\\| in three magenta strokes, tilted 8°. x, y is its top-left corner before the tilt."""
+    k = size / 20
+    return (f'<g transform="rotate(-8 {x + size / 2:g} {y + size / 2:g}) translate({x:g} {y:g}) scale({k:g})" '
+            f'fill="none" stroke="{MAGENTA}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'
+            '<rect width="20" height="20" rx="5"/><path d="M4.5 15V5M15.5 15V5M8 3.5l4 13"/></g>')
 
 
 def sparkle(cx, cy, r, color, extra=""):
@@ -154,7 +156,7 @@ def label_plate(t, x, top, w, h, label):
 
 
 def closed_box(t, x, floor, w, h, label):
-    """A taped box seen from a little above, stamped with the Nyetok logo."""
+    """A taped box seen from a little above, wearing the Nyetok sticker."""
     top, mid = floor - h, x + w / 2
     return (
         f'<path d="M{x + 9:g} {top - 12:g}H{x + w - 9:g}L{x + w:g} {top:g}H{x:g}Z" fill="{t["soft"]}" {strokes(t)}/>'
@@ -163,7 +165,7 @@ def closed_box(t, x, floor, w, h, label):
         f'<rect x="{x:g}" y="{top:g}" width="{w:g}" height="{h:g}" rx="4" fill="{t["panel"]}" {strokes(t)}/>'
         f'<path d="M{mid - 9:g} {top:g}V{top + 12:g}H{mid + 9:g}V{top:g}" fill="{t["soft"]}" {strokes(t, line=1)}/>'
         + label_plate(t, x, top, w, h, label)
-        + logo(t, x + w - 21, floor - 21, 13, MAGENTA, NYETOK_N)
+        + nyetok_sticker(x + w - 21, floor - 21, 13)
     )
 
 
@@ -192,13 +194,15 @@ def banner(t):
              + "".join(f'<rect x="{x - 3.5}" y="{y - 3.5}" width="7" height="7" fill="{page}" stroke="{ink}" '
                        f'stroke-opacity="{t["mark"]}"/>' for x in rails for y in (nav, foot)))
 
-    # The nav: logo and wordmark on the left, the magenta button on the right.
+    # The nav: the mark and the wordmark on the left, spaced as the site's Logo spaces them (the word 0.8 times the
+    # mark's size, 0.34 times its size after it), and the magenta button on the right.
     label = "nyetok.id"
     bw = 18 + width(label, 14.5, bold=True) + 12 + 28 + 5
     bx = 940 - bw
+    word = 60 + 30 * 1.34
     nav_bar = (
-        logo(t, 60, 25, 30, MAGENTA, NYETOK_N)
-        + text(100, 49.5, "Nyetok", size=24, fill=ink, weight=650, spacing=-0.96)
+        nyetok_mark(t, 60, 25, 30)
+        + text(word, 49.5, "Nyetok", size=24, fill=ink, weight=650, spacing=-0.96)
         + f'<rect x="{bx:.1f}" y="21" width="{bw:.1f}" height="38" rx="8" fill="{MAGENTA}"/>'
         + text(bx + 18, 45, label, size=14.5, fill="#fff", weight=600)
         + f'<rect x="{bx + bw - 33:.1f}" y="26" width="28" height="28" rx="6" fill="#fff"/>'
