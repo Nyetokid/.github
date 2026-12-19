@@ -167,41 +167,6 @@ def closed_box(t, x, floor, w, h, label):
     )
 
 
-def open_box(t, x, floor, w, h, label, contents):
-    """An open box with its flaps out; `contents` is drawn inside it, so the front hides its lower part."""
-    top = floor - h
-    bl, br = (x + 9, top - 12), (x + w - 9, top - 12)
-    s = strokes(t)
-    return (
-        f'<path d="M{bl[0]:g} {bl[1]:g}H{br[0]:g}L{br[0] - 7:g} {br[1] - 15:g}H{bl[0] + 7:g}Z" '
-        f'fill="{t["panel"]}" {s}/>'
-        f'<path d="M{bl[0]:g} {bl[1]:g}H{br[0]:g}L{x + w:g} {top:g}H{x:g}Z" fill="{t["soft"]}" {s}/>'
-        + contents
-        + f'<path d="M{x:g} {top:g}L{bl[0]:g} {bl[1]:g}L{bl[0] - 24:g} {bl[1] - 5:g}L{x - 26:g} {top - 3:g}Z" '
-        f'fill="{t["panel"]}" {s}/>'
-        f'<path d="M{x + w:g} {top:g}L{br[0]:g} {br[1]:g}L{br[0] + 24:g} {br[1] - 5:g}L{x + w + 26:g} {top - 3:g}Z" '
-        f'fill="{t["panel"]}" {s}/>'
-        f'<rect x="{x:g}" y="{top:g}" width="{w:g}" height="{h:g}" rx="4" fill="{t["panel"]}" {s}/>'
-        + label_plate(t, x, top, w, h, label)
-        + logo(t, x + w - 21, floor - 21, 13, MAGENTA, NYETOK_N)
-    )
-
-
-def mountain(t, cx, base):
-    """Gunung Kerinci in line, a volcano with a flag on top; `base` is where it sinks into the box."""
-    s = strokes(t)
-    peak = base - 46
-    return (
-        f'<path d="M{cx - 44:g} {base:g}L{cx - 9:g} {peak + 2:g}H{cx + 9:g}L{cx + 44:g} {base:g}Z" '
-        f'fill="{t["soft"]}" {s}/>'
-        f'<path d="M{cx - 9:g} {peak + 2:g}L{cx - 15:g} {peak + 12:g}L{cx - 6:g} {peak + 9:g}L{cx:g} {peak + 14:g}'
-        f'L{cx + 6:g} {peak + 9:g}L{cx + 15:g} {peak + 12:g}L{cx + 9:g} {peak + 2:g}" fill="{t["panel"]}" '
-        f'{strokes(t, line=1.2)}/>'
-        f'<path d="M{cx + 5:g} {peak + 2:g}V{peak - 13:g}" fill="none" {strokes(t, line=1.2)}/>'
-        f'<path d="M{cx + 5:g} {peak - 13:g}h10l-3 3.5 3 3.5h-10Z" fill="{MAGENTA}"/>'
-    )
-
-
 def next_box(t, x, floor, w, h):
     """The next app's box: still empty, drawn in dashes."""
     top = floor - h
@@ -247,7 +212,7 @@ def banner(t):
                spacing=1.8)
         + text(57, 156, "Stocking up on small apps", size=44, fill=ink, weight=500, spacing=-1.76)
         + text(59, 204, "that are actually useful.", size=49, fill=ink, cls="serif", spacing=-0.4)
-        + text(60, 238, "Mac apps and browser games. Free to use.", size=16, fill=t["text2"])
+        + text(60, 238, "Native Mac apps. Free to use.", size=16, fill=t["text2"])
     )
 
     # The recipe strip: what every app has, each set in a different face, like the strip on nyetok.id.
@@ -278,25 +243,19 @@ def banner(t):
             strip += f'<circle cx="{x + w + gap / 2:.1f}" cy="284.5" r="1.6" fill="{t["text3"]}" fill-opacity=".6"/>'
         x += w + gap
 
-    # The drawing: everything in stock, stacked on the bottom divider. The Mac apps and an empty box for the next one
-    # sit at the bottom, and the two games on top of them. Gunung Kerinci, the newest, pokes out of its open box; the
-    # top row stands a flap's width further apart than the boxes below, so the flaps have room.
-    floor, w, h, gap, step, flap = foot, 104, 46, 6, 50, 26
-    bottom = [940 - 3 * w - 2 * gap + k * (w + gap) for k in range(3)]
-    middle = [bottom[1] - (w + gap + flap) / 2 + k * (w + gap + flap) for k in range(2)]
-    lid = floor - step - h  # the top row's upper edge
-    kerinci = middle[1]
+    # The drawing: what's in stock, on the bottom divider: the two Mac apps and an empty box for the next one, with a
+    # few sparkles over it. The browser games have a shelf of their own (github.com/Nyetokidgame).
+    floor, w, h, gap = foot, 104, 46, 6
+    boxes = [940 - 3 * w - 2 * gap + k * (w + gap) for k in range(3)]
+    nxt, lid = boxes[2], floor - h - 11  # the empty box and the top of its dashed lid
     sparkles = "".join(
         sparkle(cx, cy, r, MAGENTA, f' class="grow tw" style="animation-delay:{delay}s"')
-        for cx, cy, r, delay in [(kerinci + 12, lid - 16, 6.5, 0), (kerinci + w - 6, lid - 10, 4.6, 0.8),
-                                 (kerinci + w + 24, lid + 10, 3.6, 1.5)]
+        for cx, cy, r, delay in [(nxt + 16, lid - 16, 6.5, 0), (nxt + w - 14, lid - 26, 4.6, 0.8),
+                                 (nxt + w / 2 + 4, lid - 46, 3.6, 1.5)]
     )
     art = (
-        "".join(closed_box(t, x, floor, w, h, name) for x, name in zip(bottom, ("JAMBUL", "HAVUS")))
-        + next_box(t, bottom[2], floor, w, h)
-        + closed_box(t, middle[0], floor - step, w, h, "KORUPSI")
-        + open_box(t, kerinci, floor - step, w, h, "KERINCI",
-                   f'<g class="bob">{mountain(t, kerinci + w / 2, lid + 4)}</g>')
+        "".join(closed_box(t, x, floor, w, h, name) for x, name in zip(boxes, ("JAMBUL", "HAVUS")))
+        + next_box(t, nxt, floor, w, h)
         + sparkles
     )
 
@@ -306,13 +265,11 @@ def banner(t):
         + lines + nav_bar + words + strip + art
     )
     css = (
-        "@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}"
-        ".bob{animation:bob 3.6s ease-in-out infinite}"
         "@keyframes tw{0%,100%{opacity:.3;transform:scale(.55)}50%{opacity:1;transform:scale(1)}}"
         ".tw{animation:tw 2.8s ease-in-out infinite both}"
     )
-    alt = ("Nyetok: stocking up on small apps that are actually useful. Mac apps and browser games, free to use and "
-           "made in Indonesia. The same recipe in every project: free, no account, small and light. nyetok.id")
+    alt = ("Nyetok: stocking up on small apps that are actually useful. Native Mac apps, free to use and made in "
+           "Indonesia. The same recipe in every app: free, no account, small and light. nyetok.id")
     return svg(W, H, alt, body, defs, css)
 
 
@@ -339,8 +296,6 @@ def button(t, label, primary=False):
 ASSETS = {
     "banner": banner,
     "btn-havus": lambda t: button(t, "Try Havus", primary=True),
-    "btn-korupsi": lambda t: button(t, "Play Korupsi"),
-    "btn-kerinci": lambda t: button(t, "Play Jelajah Kerinci"),
     "btn-support": lambda t: button(t, "Support Nyetok"),
 }
 
